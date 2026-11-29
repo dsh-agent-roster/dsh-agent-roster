@@ -140,3 +140,37 @@ test("溯源核对：内容一致 / 内容已变 / 缺少哈希 / 没有溯源�
   const unknown = verifyBindings([roster], withLine(provenanceLine(roster, sha)), { rosterShas: {} });
   assert.equal(unknown.provenance[0].status, "unknown-roster");
 });
+
+test("运行时人设：冻结值含当前正文才算一致，改过正文即判过期，无记录不冒充核对", () => {
+  const roster = rosterOf();
+  const declared = roster.members[0].systemPrompt;
+  assert.ok(typeof declared === "string" && declared.length > 0);
+
+  const frozen = (extra = "") => ({ persona: `团队目标\n\n${declared}\n\n${extra}`.trim() });
+
+  const current = verifyBindings(
+    [roster],
+    [teamOf([persistedMember({ runtimeSetup: frozen() })])],
+  ).checks[0];
+  assert.equal(current.runtimePersona.status, "current");
+  assert.match(renderVerifyReport(verifyBindings([roster], [teamOf([persistedMember({ runtimeSetup: frozen() })])])), /运行时人设：与档案当前正文一致/);
+
+  const stale = verifyBindings(
+    [roster],
+    [teamOf([persistedMember({ runtimeSetup: { persona: "旧的成员系统提示（档案改过后才重编译）" } })])],
+  ).checks[0];
+  assert.equal(stale.runtimePersona.status, "stale");
+  assert.match(stale.runtimePersona.note, /重加成员或换代/);
+  assert.match(
+    renderVerifyReport(verifyBindings([roster], [teamOf([persistedMember({ runtimeSetup: { persona: "旧的" } })])])),
+    /运行时人设：已过期/,
+  );
+
+  const unknown = verifyBindings([roster], [teamOf([persistedMember()])]).checks[0];
+  assert.equal(unknown.runtimePersona.status, "unknown");
+  assert.match(renderVerifyReport(verifyBindings([roster], [teamOf([persistedMember()])])), /运行时人设：无法核对/);
+
+  const summary = verifyBindings([roster], [teamOf([persistedMember({ runtimeSetup: { persona: "旧的" } })])]).summary;
+  assert.equal(summary.personaStale, 1);
+  assert.equal(summary.personaCurrent, 0);
+});
