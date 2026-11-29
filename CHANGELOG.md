@@ -2,6 +2,14 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.37.0] - 2026-11-29
+
+### Added
+
+- **`roster_verify` 现在会回答「成员手里的还是不是档案现在这一份人设」。** 引擎在 spawn 时就把成员的系统提示冻结成字符串（`member.runtimeSetup.persona`），之后改档案、改 `executionPrompt` 或重新编译，都不会回写到已经存在的成员里——过去核对只比档案 ↔ `team.json`，这种情况看上去永远是绿的。现在多比一层：取档案当前的人设正文，看它是否出现在冻结值里，三档——**与档案当前正文一致** / **已过期**（成员仍是创建时那一份，重加成员或换代才会更新）/ **无法核对**（没有运行时记录，或档案没写人设）。空白差异不算过期；摘要里新增 `personaCurrent` / `personaStale` / `personaUnknown`。
+  - 实例执行（真实 `/workspace/money/.agent-teams`，`money-lab@10.2.1` 对 `money-lab` 与 `money-lab-v17` 两代）：`personaCurrent=6 · personaStale=1 · personaUnknown=7`。`money-lab-v17` 里有一名成员仍是旧人设——这正是过去看不见的那一类；另外 7 名活团队成员的 `runtimeSetup` 为空（从未激活），如实报「无法核对」，不冒充一致。
+  - 测试 501 → 502。
+
 ## [1.36.0] - 2026-11-24
 
 ### Added
