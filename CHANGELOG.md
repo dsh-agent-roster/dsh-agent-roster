@@ -2,7 +2,7 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与 [SemVer](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [1.38.0] - 2026-11-30
 
 ### Added
 
@@ -1544,7 +1544,9 @@ point is now one search field above the tabs.
 [1.16.1]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.14.0...v1.15.0
-[Unreleased]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.34.0...main
+[Unreleased]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.38.0...main
+[1.38.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.37.0...v1.38.0
+[1.37.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.36.0...v1.37.0
 [1.36.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.35.0...v1.36.0
 [1.35.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.34.0...v1.35.0
 [1.34.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.33.1...v1.34.0
