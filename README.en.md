@@ -56,7 +56,7 @@ You can use the engine alone; the moment you want to review the roster up front,
 dsh plugin --profile web add @stofone/dsh-agent-roster
 ```
 
-Requires Node.js ≥ 22.19 and a running `dsh web`. Restart `dsh web` once after installing (plugins load at startup); after that **Agent 档案** appears in the left sidebar and thirteen `roster_*` tools are available.
+Requires Node.js ≥ 22.19 and a running `dsh web`. Restart `dsh web` once after installing (plugins load at startup); after that **Agent 档案** appears in the left sidebar and fourteen `roster_*` tools are available.
 
 Team creation still needs [`@nanmicoder/dsh-agent-teams`](https://github.com/NanmiCoder/dsh-agent-teams): this plugin declares it as an optional peer and prints the install command when it is missing.
 
@@ -81,6 +81,7 @@ Prefer to write your own? The minimal v2 roster is two files (`roles/<name>/AGEN
 | **A persona that keeps evolving** | The captain's system prompt carries the roster persona through a same-name section that is **re-read on every model step**: you edit it, or the session edits it, and the next step obeys — no restart, no rebuild. The persona is a live file, not text frozen at spawn. | automatic |
 | Roster definition | v2 in three layers: `roles/<name>/AGENT.md` (+ `parts/`, `{{> include}}`) → `rosters/<id>/roster.yaml` → a self-contained `dist/` artifact | `roster_compile` |
 | Validation | Every field has a home (direct / config / declaration); a gate must have an executable `verify`; capability requirements report present / missing / unknown only | `validate`, `roster_verify` |
+| Adopt a persona | Bind a persona roster to **any session** (no team): same-name section, re-read every step, recorded in a ledger and re-attached after a restart | `roster_adopt` |
 | Team creation | Member arguments generated from the roster; new session or an existing one, optional workspace and session name | `roster_team` |
 | Iteration | Compare roster against runtime → optionally write back → new session, or **iterate inside the current one** (asks before archiving a team it already leads); captain context via `handover.summary`, members via `handover.members` | `roster_iterate` |
 | Verification | Reads the provider / model / reasoningEffort / toolPolicy **actually stored** in `team.json`, and reports faithful, degraded or unverifiable per field | `roster_verify` |
@@ -114,7 +115,7 @@ The boundaries, stated plainly: conversations are not migrated, only pointed at;
 
 | Document | What it covers |
 |---|---|
-| [docs/guide.md](./docs/guide.md) | **The full manual**: three on-disk shapes, v1/v2 formats, includes, shared knowledge, field homes, capability requirements, spaces, panel, thirteen tools, CLI, routes, config, diagnostics |
+| [docs/guide.md](./docs/guide.md) | **The full manual**: three on-disk shapes, v1/v2 formats, includes, shared knowledge, field homes, capability requirements, spaces, panel, fourteen tools, CLI, routes, config, diagnostics |
 | [docs/roster-v2.md](./docs/roster-v2.md) | The v2 format spec (roles / rosters / artifacts / task plans) |
 | [docs/design.md](./docs/design.md) | Design trade-offs and where each module lives |
 | [CHANGELOG.md](./CHANGELOG.md) | What changed in each version, why, and what it affects |
@@ -129,7 +130,7 @@ The boundaries, stated plainly: conversations are not migrated, only pointed at;
 ## Development
 
 ```bash
-node --test              # 502 tests
+node --test              # 506 tests
 npm run smoke            # host + client smoke
 npm run check:host       # four host contracts, read from the installed DSH
 npm run check:locale     # panel strings aligned across en/zh

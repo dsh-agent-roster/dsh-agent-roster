@@ -71,9 +71,10 @@ async function call(tools, name, args) {
   return { value, firstLine, text: blocks[0].text };
 }
 
-test("注册十三个工具，旧的六个能在 examples 上执行", async () => {
+test("注册十四个工具，旧的六个能在 examples 上执行", async () => {
   const { tools } = register();
   assert.deepEqual([...tools.keys()].sort(), [
+    "roster_adopt",
     "roster_capture",
     "roster_changes",
     "roster_compile",
@@ -245,7 +246,7 @@ test("显式 path 覆盖配置目录（真机回归点）", async () => {
 
 test("释放后不残留工具", () => {
   const { tools, disposers } = register();
-  assert.equal(tools.size, 13);
+  assert.equal(tools.size, 14);
   for (const dispose of disposers) dispose();
   assert.equal(tools.size, 0);
 });

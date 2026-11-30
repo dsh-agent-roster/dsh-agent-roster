@@ -2,6 +2,20 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### Added
+
+- **`roster_adopt`：把一份人设档案绑到任意会话。** 人设档案（`members: []`）过去只能在面板里「应用」到某个会话，注入靠 `captain-inject` 在**该会话领导团队**时才发生——不建团的会话（定时任务、单人工位）拿不到稳定人设，起始消息压缩后就没了。新工具把档案绑到**调用它的那个会话**：同名 section `deployment:persona-prefix`，`text` 是函数、每步重读（改角色正文下一步生效），并把绑定记进 `<DSH_HOME>/roster-persona-bindings.json`；重启/重载后按账本补挂，不依赖"当时那个 instrument 还活着"。
+  - 与 `executionPrompt` 的区别：后者冻结成成员人设、每次派单重发，且正是 `roster_verify` 比对 `systemPrompt` 的字段——塞进去会制造假红。人设档案走 section，不碰 `team.json`。
+  - 没有会话 id 时返回 `no-session`，不猜一个；找不到档案返回 `roster-not-found`。
+  - 测试 502 → 506。
+
+### Changed
+
+- **人设档案可以换代了。** `roster_iterate` 过去对 `members: []` 直接返回 `persona-roster`（"没有可换代的团队"）。现在它走一条不建团的路径：先问落点（`mode: "new"` 新开会话 / `mode: "session"` 当前或指定会话），把 `handover.summary` 写进 `.dsh-handover/` 并随起始消息送出，再把同一份人设绑到目标会话——**不建团队、不写 `team.json`**。`roster_team` 仍拒绝人设档案（建团至少要有一个成员），提示改为指向 `roster_adopt`。
+- README 两语言、`docs/guide.md` 的工具数与「人设档案」一节同步。
+
 ## [1.37.0] - 2026-11-29
 
 ### Added

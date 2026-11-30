@@ -18,7 +18,11 @@
 
 ### 人设档案（没有成员的档案）
 
-`members: []` 是合法写法，但**必须有队长人设**（`captain.persona` 指一个文件，或 `captain.role` 引一个角色）；否则报 `persona-without-captain`。这种档案叫**人设档案**：它描述的是「一个会话该以谁的身份工作」，不建团队、没有成员，用面板应用到已有会话即可。`roster_team` / `roster_iterate` 会对它返回 `persona-roster`（建团至少要有一个成员）。
+`members: []` 是合法写法，但**必须有队长人设**（`captain.persona` 指一个文件，或 `captain.role` 引一个角色）；否则报 `persona-without-captain`。这种档案叫**人设档案**：它描述的是「一个会话该以谁的身份工作」，不建团队、没有成员。
+
+三条用法：① 面板「应用」到已有会话；② `roster_adopt({ref})` 绑到**调用它的那个会话**（同名 section 每步重读，账本记在 `<DSH_HOME>/roster-persona-bindings.json`，重启/重载后自动补挂）；③ `roster_iterate` 换代——先问落点（新开会话 / 当前会话），交接摘要写进 `.dsh-handover/`，人设绑到目标会话，**不建团队**。
+
+`roster_team` 仍会对人设档案返回 `persona-roster`：建团至少要有一个成员。
 
 ## 档案格式（v1，平铺库）
 
@@ -423,12 +427,13 @@ handover:
 
 ## 工具
 
-十三个工具：`roster_team`、`roster_iterate` 会动运行时，`roster_capture` 的 `apply:true` 会写档案；其余只读。
+十四个工具：`roster_team`、`roster_iterate`、`roster_adopt` 会动运行时（adopt 只碰当前会话的系统提示，不建团队），`roster_capture` 的 `apply:true` 会写档案；其余只读。
 
 | 工具 | 作用 | 主要参数 |
 |---|---|---|
 | `roster_list` | 列出档案与成员 | `path?` |
 | `roster_show` | 一份档案的全部字段、归宿与诊断 | `ref`、`member?`、`path?` |
+| `roster_adopt` | 把一份人设档案绑到**调用它的会话**：同名 section 每步重读、写账本、重启后补挂 | `ref`、`path?` |
 | `roster_create` | 产出可直接用的建员参数 + 溯源行 `roster:<id>@<ver>#<sha8>` | `ref`、`path?` |
 | `roster_verify` | 比对 `team.json` 里实际存下的值 | `ref`、`team?`、`path?` |
 | `roster_diff` | 两份档案的语义差异 | `from`、`to`、`path?` |
@@ -541,7 +546,7 @@ node bin/cli.mjs import-agency --from ~/.dsh/profiles/web/node_modules/@michenga
 
 ```bash
 node --test                 # 468 个测试
-npm run smoke               # 宿主侧 13 个工具 + 客户端两槽位
+npm run smoke               # 宿主侧 14 个工具 + 客户端两槽位
 npm run check:host         # 宿主契约（单测里的假件证明不了它）
 npm run e2e                    # 起一个一次性宿主，问它真正看见了什么（不调模型，约 9 秒）
 npm run e2e -- --depth=apply   # 同上，再真的建一支队（会调用模型，慢）
