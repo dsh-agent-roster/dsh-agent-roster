@@ -56,7 +56,7 @@ roster:money-lab@10.2.1  成员 14 · 已部署 14 · 一致 7
 dsh plugin --profile web add @stofone/dsh-agent-roster
 ```
 
-需要 Node.js ≥ 22.19 和一个跑着的 `dsh web`。装完重启一次 `dsh web`（插件在启动时加载）；之后左侧栏出现 **Agent 档案**，工具多出十三个 `roster_*`。
+需要 Node.js ≥ 22.19 和一个跑着的 `dsh web`。装完重启一次 `dsh web`（插件在启动时加载）；之后左侧栏出现 **Agent 档案**，工具多出十四个 `roster_*`。
 
 建团仍然需要 [`@nanmicoder/dsh-agent-teams`](https://github.com/NanmiCoder/dsh-agent-teams)：本插件把它声明为可选 peer，缺失时会直接告诉你安装命令。
 
@@ -81,6 +81,7 @@ dsh plugin --profile web add @stofone/dsh-agent-roster
 | **会话人设可进化** | 队长的 system prompt 由同名 section 承载档案人设，**每个模型步重读**：你改、或会话自己改，下一步就生效——不用重启、不用重建。人设因此是一条能随运行继续生长的活文件，而不是 spawn 时冻死的一段文字。 | 自动 |
 | 档案定义 | v2 三层：`roles/<name>/AGENT.md`（+ `parts/`、`{{> 引用}}`）→ `rosters/<id>/roster.yaml` → 自包含产物 `dist/` | `roster_compile` |
 | 校验 | 字段归宿三分（direct / config / declaration）；门必须有可执行的 `verify`；能力要求只报 present / missing / unknown | `validate`、`roster_verify` |
+| 采纳人设 | 把一份人设档案绑到**任意会话**（不建团队）：同名 section 每步重读，账本记下，重启/重载后自动补挂 | `roster_adopt` |
 | 建团 | 从档案生成建员参数；新开会话或落到指定会话，可选工作区与会话名 | `roster_team` |
 | 换代 | 先比对档案与运行时 → 可选回写 → 新开会话或**在当前会话里换代**（已带队时先问是否归档）；队长用 `handover.summary`、成员用 `handover.members` 带过去 | `roster_iterate` |
 | 核对 | 读 `team.json` 里**实际存下的** provider / model / reasoningEffort / toolPolicy，逐项报一致、降级、无法核对 | `roster_verify` |
@@ -114,7 +115,7 @@ dsh plugin --profile web add @stofone/dsh-agent-roster
 
 | 文档 | 讲什么 |
 |---|---|
-| [docs/guide.md](./docs/guide.md) | **完整手册**：三种落盘形态、v1/v2 格式、正文引用、公共知识、字段归宿、能力要求、空间、面板、十三个工具、命令行、路由、配置、诊断 |
+| [docs/guide.md](./docs/guide.md) | **完整手册**：三种落盘形态、v1/v2 格式、正文引用、公共知识、字段归宿、能力要求、空间、面板、十四个工具、命令行、路由、配置、诊断 |
 | [docs/roster-v2.md](./docs/roster-v2.md) | v2 格式规范（角色 / 档案 / 产物 / 施工图） |
 | [docs/design.md](./docs/design.md) | 设计取舍与模块落点 |
 | [CHANGELOG.md](./CHANGELOG.md) | 每个版本改了什么、为什么、影响面 |
@@ -129,7 +130,7 @@ dsh plugin --profile web add @stofone/dsh-agent-roster
 ## 开发与验证
 
 ```bash
-node --test              # 502 个测试
+node --test              # 506 个测试
 npm run smoke            # 宿主 + 客户端两段冒烟
 npm run check:host       # 四条宿主契约（对着装好的 DSH 读）
 npm run check:locale     # 面板文案 en/zh 对齐

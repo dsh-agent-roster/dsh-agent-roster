@@ -323,3 +323,37 @@ test("clone：空间登记的知识一并拉下来，缺了只 warn", async () =
     rmSync(rootDir, { recursive: true, force: true });
   }
 });
+
+test("clone：人设档案的 captain.persona 文件也要拉下来（否则本地编译报 missing-persona）", async () => {
+  const rootDir = mkdtempSync(nodePath.join(tmpdir(), "dsh-clone-persona-"));
+  try {
+    const files = {
+      "space.yaml": [
+        "kind: dsh-agent-roster/space@1",
+        "space: demo-personas",
+        "title: 演示人设",
+        "layout: monorepo",
+        "rosters:",
+        "  - id: reviewer",
+        "",
+      ].join("\n"),
+      "rosters/reviewer/roster.yaml": [
+        "kind: dsh-agent-roster/roster@2",
+        "id: reviewer",
+        "version: 1.0.0",
+        "title: 审查者",
+        "members: []",
+        "captain:",
+        "  persona: personas/self.md",
+        "",
+      ].join("\n"),
+      "rosters/reviewer/personas/self.md": "你只审不改。",
+    };
+    const result = await cloneSpace({ rootDir, spaceId: "demo-personas", repo: "demo/personas", fetchImpl: fetchStub(files, "demo/personas") });
+    assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+    const persona = nodePath.join(rootDir, "demo-personas", "rosters", "reviewer", "personas", "self.md");
+    assert.equal(readFileSync(persona, "utf8"), "你只审不改。");
+  } finally {
+    rmSync(rootDir, { recursive: true, force: true });
+  }
+});
