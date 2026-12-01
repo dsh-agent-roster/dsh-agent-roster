@@ -2,7 +2,7 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与 [SemVer](https://semver.org/lang/zh-CN/)。
 
-## [1.38.1] - 2026-12-01
+## [1.38.2] - 2026-12-01
 
 ### Fixed
 
@@ -12,6 +12,7 @@
   - 成功时返回 `workspace { workspaceId, title, path }`，文本里写「落点：…」。
   - 团队档案与人设档案两条分支都修了（人设分支有同一段兜底）。
   - 测试 508 → 510。影响面：错误码新增两个；以前依赖「静默兜底」调用的地方现在会拿到 `ok:false`，需要显式给 `workspace`。
+- 说明：同一份改动先以 1.38.1 提交并打了标签，但那次 `npm publish` 只进了 npm 的 staged 区（重发报 `E409 Cannot publish over previously staged version`），未进入公开注册表；因此以 **1.38.2** 重新发布，内容与 1.38.1 相同。
 
 ## [1.38.0] - 2026-11-30
 
@@ -1556,7 +1557,7 @@ point is now one search field above the tabs.
 [1.16.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.14.0...v1.15.0
 [Unreleased]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.38.0...main
-[1.38.1]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.38.0...v1.38.1
+[1.38.2]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.38.0...v1.38.2
 [1.38.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.37.0...v1.38.0
 [1.37.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.36.0...v1.37.0
 [1.36.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.35.0...v1.36.0
