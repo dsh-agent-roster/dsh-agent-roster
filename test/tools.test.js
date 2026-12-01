@@ -571,13 +571,13 @@ test("roster_iterate：有可写回差异时先问，不建会话；capture:fals
     agentTeamsStateDir: stateDir,
   });
 
-  const asked = await call(tools, "roster_iterate", { id: "core-review", path: lib, stateDir, mode: "new", sessionName: "next" });
+  const asked = await call(tools, "roster_iterate", { id: "core-review", path: lib, stateDir, mode: "new", sessionName: "next", workspace: ws });
   assert.equal(asked.value.needsConfirmation, true);
   assert.equal(asked.value.sessionId, null);
   assert.equal(calls.filter((item) => item[0] === "create").length, 0);
   assert.match(asked.text, /capture: true/);
 
-  const skipped = await call(tools, "roster_iterate", { id: "core-review", path: lib, stateDir, mode: "new", sessionName: "next", capture: false });
+  const skipped = await call(tools, "roster_iterate", { id: "core-review", path: lib, stateDir, mode: "new", sessionName: "next", capture: false, workspace: ws });
   assert.equal(skipped.value.sessionId, "session-new");
   assert.equal(calls.filter((item) => item[0] === "create").length, 1);
 });
@@ -622,6 +622,7 @@ test("roster_iterate：旧团队按溯源匹配，交接清单落盘并附进起
     mode: "new",
     sessionName: "core-review-next",
     teamName: "core-review-next",
+    workspace: ws,
     handover: { steps: [{ kind: "note", detail: "先看一遍差异" }] },
   });
   assert.match(text, /^\[roster_iterate\] /);
@@ -656,6 +657,7 @@ test("roster_iterate：handover.summary 是唯一上下文载体，写进起始�
     mode: "new",
     sessionName: "core-review-summary",
     capture: false,
+    workspace: ws,
     handover: { summary: "做到 0.7 了，卡在验证脚本超时；结论：不要重跑全量。" },
   });
   assert.equal(value.ok, true);
@@ -703,6 +705,7 @@ test("roster_iterate：为每名成员生成上下文包，上一代的总结随
     mode: "new",
     sessionName: "core-review-members",
     capture: false,
+    workspace: ws,
     handover: { members: [{ name: "reviewer", summary: "上一代查过入职流程，只差回滚" }] },
   });
   assert.equal(value.ok, true);
@@ -896,7 +899,7 @@ test("roster_iterate：配置 iterateMode=new 时不再询问，直接新开会�
     services: { sessionController, workspaceRegistry: { list: () => [{ id: "ws-1", path: ws, title: "ws" }] } },
     iterateMode: "new",
   });
-  const done = await call(tools, "roster_iterate", { id: "core-review", path: lib, sessionName: "cfg-next", capture: false });
+  const done = await call(tools, "roster_iterate", { id: "core-review", path: lib, sessionName: "cfg-next", capture: false, workspace: ws });
   assert.equal(done.value.ok, true);
   assert.equal(done.value.sessionId, "session-cfg");
   assert.equal(calls.filter((item) => item === "create").length, 1);
@@ -928,4 +931,60 @@ test("roster_iterate：一个会话同时领导两支队时拒绝，不猜该归
   assert.equal(blocked.value.ok, false);
   assert.equal(blocked.value.code, "session-leads-multiple-teams");
   assert.deepEqual(blocked.value.teams, ["team-a", "team-b"]);
+});
+
+test("roster_iterate：档案不在任何工作区内时不兜底，直接拒绝并列出可选工作区（issue #61）", async () => {
+  const lib = mkdtempSync(path.join(tmpdir(), "iter-unresolved-lib-"));
+  const ws = mkdtempSync(path.join(tmpdir(), "iter-unresolved-ws-"));
+  cpSync(examples, lib, { recursive: true });
+  const calls = [];
+  const sessionController = {
+    async create() { calls.push("create"); return { sessionId: "session-should-not-exist" }; },
+    async rename() { return {}; },
+    async selectModel() { return { selected: {} }; },
+    async prompt() { return {}; },
+    async list() { return { items: [] }; },
+  };
+  const { tools } = register({
+    services: { sessionController, workspaceRegistry: { list: () => [{ id: "ws-1", path: ws, title: "money" }] } },
+  });
+  const { text, value } = await call(tools, "roster_iterate", { id: "core-review", path: lib, mode: "new", capture: false });
+  assert.equal(value.ok, false);
+  assert.equal(value.code, "workspace-unresolved");
+  assert.equal(value.sessionId ?? null, null);
+  assert.equal(calls.length, 0, "拒绝时不得建会话");
+  assert.deepEqual(value.options, [{ workspaceId: "ws-1", title: "money", path: ws }]);
+  assert.match(text, /不在任何工作区内/);
+  assert.match(text, /money/);
+});
+
+test("roster_iterate：成功时回显落点（工作区 id/title/path 与 cwd）", async () => {
+  const lib = mkdtempSync(path.join(tmpdir(), "iter-echo-lib-"));
+  const ws = mkdtempSync(path.join(tmpdir(), "iter-echo-ws-"));
+  cpSync(examples, lib, { recursive: true });
+  let created = null;
+  const sessionController = {
+    async create(request) { created = request; return { sessionId: "session-echo" }; },
+    async rename() { return {}; },
+    async selectModel() { return { selected: {} }; },
+    async prompt() { return {}; },
+    async list() { return { items: [] }; },
+  };
+  const { tools } = register({
+    services: { sessionController, workspaceRegistry: { list: () => [{ id: "ws-9", path: ws, title: "AxonGUI" }] } },
+  });
+  const { text, value } = await call(tools, "roster_iterate", {
+    id: "core-review",
+    path: lib,
+    mode: "new",
+    sessionName: "echo-next",
+    capture: false,
+    workspace: "AxonGUI",
+  });
+  assert.equal(value.ok, true);
+  assert.deepEqual(value.workspace, { workspaceId: "ws-9", title: "AxonGUI", path: ws });
+  // 宿主 SessionCreateRequest 里 workspaceId 与 cwd 互斥：给了工作区就不再传目录（lib/apply.js:388-392）。
+  assert.equal(created?.workspaceId, "ws-9");
+  assert.equal(created?.cwd, undefined);
+  assert.match(text, /落点：AxonGUI（ws-9 · /);
 });
