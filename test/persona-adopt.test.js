@@ -167,3 +167,47 @@ test("人设档案换代：先问落点；选会话后绑人设、排摘要，�
     else process.env.DSH_HOME = previous;
   }
 });
+
+test("人设档案换代：不在任何工作区内时不兜底，拒绝并列出可选工作区（issue #61）", async () => {
+  const lib = makePersonaLibrary(tempRoot());
+  const ws = fs.mkdtempSync(nodePath.join(os.tmpdir(), "persona-ws-"));
+  const created = [];
+  const services = {
+    sessionController: {
+      async create(request) { created.push(request); return { sessionId: "session-should-not-exist" }; },
+      async prompt() { return {}; },
+    },
+    workspaceRegistry: { list: () => [{ id: "ws-1", title: "money", path: ws }] },
+  };
+  const { ctx, tools } = harness({ services });
+  registerRosterTools(ctx, { rosterDirs: [lib], agentTeamsStateDir: ".agent-teams" }, { version: "0.1.0" }, { remember: () => {}, favorite: () => {} });
+  const value = await tools.get("roster_iterate").execute({ id: "debugger", mode: "new" }, { agent: fakeAgent("session-persona-unresolved") });
+  assert.equal(value.ok, false);
+  assert.equal(value.code, "workspace-unresolved");
+  assert.equal(created.length, 0, "拒绝时不得建会话");
+  assert.deepEqual(value.options, [{ workspaceId: "ws-1", title: "money", path: ws }]);
+  assert.match(value.text, /不在任何工作区内/);
+});
+
+test("人设档案换代：显式给 workspace 时成功并回显落点", async () => {
+  const lib = makePersonaLibrary(tempRoot());
+  const ws = fs.mkdtempSync(nodePath.join(os.tmpdir(), "persona-ws2-"));
+  const created = [];
+  const services = {
+    sessionController: {
+      async create(request) { created.push(request); return { sessionId: "session-persona-new" }; },
+      async prompt() { return {}; },
+    },
+    workspaceRegistry: { list: () => [{ id: "ws-7", title: "AxonGUI", path: ws }] },
+  };
+  const { ctx, tools } = harness({ services });
+  registerRosterTools(ctx, { rosterDirs: [lib], agentTeamsStateDir: ".agent-teams" }, { version: "0.1.0" }, { remember: () => {}, favorite: () => {} });
+  const value = await tools.get("roster_iterate").execute(
+    { id: "debugger", mode: "new", workspace: "AxonGUI", sessionName: "persona-next" },
+    { agent: fakeAgent("session-persona-new") },
+  );
+  assert.equal(value.ok, true, JSON.stringify(value));
+  assert.deepEqual(value.workspace, { workspaceId: "ws-7", title: "AxonGUI", path: ws });
+  assert.equal(created[0]?.workspaceId, "ws-7");
+  assert.match(value.text, /落点：AxonGUI（ws-7 · /);
+});

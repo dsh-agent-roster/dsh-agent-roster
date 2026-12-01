@@ -130,7 +130,7 @@ dsh plugin --profile web add @stofone/dsh-agent-roster
 ## 开发与验证
 
 ```bash
-node --test              # 506 个测试
+node --test              # 510 个测试
 npm run smoke            # 宿主 + 客户端两段冒烟
 npm run check:host       # 四条宿主契约（对着装好的 DSH 读）
 npm run check:locale     # 面板文案 en/zh 对齐
