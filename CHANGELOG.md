@@ -2,6 +2,17 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.38.1] - 2026-12-01
+
+### Fixed
+
+- **`roster_iterate` 不再猜工作区，并把落点写出来（#61）。** 档案目录不属于任何工作区、又没传 `workspace` 时，过去静默落到 `workspaces[0]`——对调用方不可见，也没有任何痕迹；成功返回里也看不出会话建在哪。
+  - 传了 `workspace` 但匹配不到 → `workspace-not-found`，附前 5 个可选工作区；
+  - 没传、且档案不在任何工作区内 → `workspace-unresolved`，**不建会话**；
+  - 成功时返回 `workspace { workspaceId, title, path }`，文本里写「落点：…」。
+  - 团队档案与人设档案两条分支都修了（人设分支有同一段兜底）。
+  - 测试 508 → 510。影响面：错误码新增两个；以前依赖「静默兜底」调用的地方现在会拿到 `ok:false`，需要显式给 `workspace`。
+
 ## [1.38.0] - 2026-11-30
 
 ### Added
@@ -1545,6 +1556,7 @@ point is now one search field above the tabs.
 [1.16.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.14.0...v1.15.0
 [Unreleased]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.38.0...main
+[1.38.1]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.38.0...v1.38.1
 [1.38.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.37.0...v1.38.0
 [1.37.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.36.0...v1.37.0
 [1.36.0]: https://github.com/dsh-agent-roster/dsh-agent-roster/compare/v1.35.0...v1.36.0
