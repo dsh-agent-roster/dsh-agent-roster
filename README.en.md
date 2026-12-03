@@ -47,6 +47,16 @@ A few reasons it's phrased that way:
 
 A persona-only roster takes the same route; it just ends by binding that persona to the new session instead of creating a team.
 
+### Why hand over at all: a long session rots in three ways
+
+| What rots | What you see | What this does |
+|---|---|---|
+| **Precision** | After a few folds the context is a tree of summaries; paths, exact errors and "why we rejected that option" go first. The session re-opens settled questions, or remembers a decision wrong. | Conclusions live in files: role bodies carry the how and the why, `handover` carries actions, `knowledge` carries paths. Folding cannot lose a file. Member packets carry the old session id and log path, so details are one read away. |
+| **Cost floor** | Every turn resends the system prompt, tool schemas and every summary. At 300 turns, "what's the date" still costs tens of K. | The new session receives one kickoff message: handover summary, one paragraph per member, a step list. Knowledge is title + path; the body is opened on demand. The old transcript never enters the new context. |
+| **Single-point poison** | One bad fold drops a hard constraint; everything downstream reasons from it. Nothing errors — it just gets less reasonable. | It is checkable: `validate` / `compile` fail with the file and the field, gates must have an executable `verify`, and `roster_verify` compares the file with what the runtime actually stored — writing "unverified" instead of passing silently. |
+
+It does not keep one session young forever, and it does not move the transcript. It makes **handing over** cheap — and checkable afterwards.
+
 ## 30-second demo
 
 A real `roster_verify` run against a 14-member team (the tool's output is localized to Chinese; fields `agent-teams` does not persist are trimmed from the excerpt):
