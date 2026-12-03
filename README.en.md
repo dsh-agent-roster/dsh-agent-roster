@@ -22,6 +22,43 @@ The roster is a live file, not a snapshot: edit a role's body and the captain sp
 
 Three moves: **write** (the session turns "how we work now" into a roster) → **hand over** (`roster_iterate` writes the captain summary and per-member packets, with delivery instructions in the kickoff message) → **verify** (`roster_verify` checks models, tool boundaries, personas, and whether each packet actually reached its member: delivered / not seen / unverifiable).
 
+### How to actually do it: what to send the old session
+
+The session with the heavy context is the one that should do this — it is the only place that still has the decisions. Paste this into it, replacing the angle-bracketed values:
+
+```text
+I'm handing over to a new generation. First write the current work down as a roster,
+then move to a new session.
+
+1. Create or update roster <id> under <library dir>: a title, one-line description, and
+   "how we work now" in the role body (division of labour, boundaries, acceptance gates,
+   handover notes). List members as they are today; with no members write members: [],
+   which makes it a persona roster.
+2. Run node bin/cli.mjs validate --dir <library dir>, then
+   node bin/cli.mjs compile --roster <library dir>/rosters/<id> --write.
+3. Call roster_iterate:
+   id: "<id>"
+   mode: "new"                    # new session; "session" to stay in this one
+   sessionName: "<new session name>"
+   workspace: "<workspace id / title / path>"
+   handover.summary: "where we are, decisions and why, open threads, traps — <=2000 chars"
+   handover.members: [{ name: "<member>", summary: "what they did, conclusions, traps — <=800 chars" }]
+   handover.steps:   [{ kind: "timer.create", detail: "...", verify: "..." }]
+4. In the new session: read the handover list first; send each member their packet with
+   agent_teams_send_message (before a member starts, that message becomes its initial
+   prompt); finally run roster_verify.
+```
+
+What makes this work, briefly:
+
+- **The summary is the only carrier.** The new session has no transcript of the old one. Write conclusions and reasons, unfinished work, and traps — not pasted conversation (`<=2000` chars; longer is rejected with `handover-summary-too-long`).
+- **Member packets go to that member only.** Members do not share conversations. Each packet is `<=800` chars, and the plugin fills in the old session id and recent task receipts; the captain sends them one by one after `add_member` (before a member starts, that message is its initial prompt).
+- **`handover.steps` carries actions** — timers, wake routing, archiving, notifications — as `{kind, detail, verify}` records. The plugin carries them to the new captain; it does not run them.
+- **Keep the old session open** until the handover is understood: the files name the old session id and log path, so anything the summary compressed away can still be read back.
+- A persona roster (`members: []`) takes the same command: no team is created, and the handover ends by binding that persona to the new session via `roster_adopt`.
+
+When it lands you should see `to=<new session id>` in the result, a `.dsh-handover/<roster>-<time>.json` on disk, and a kickoff message that carries the summary, the packet paths and the step list.
+
 The boundaries, stated plainly: conversations are not migrated, only pointed at; member personas are frozen at spawn, so changing members means a new generation; the captain persona is the one part that changes and takes effect immediately.
 
 ## 30-second demo
