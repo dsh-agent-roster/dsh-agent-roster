@@ -24,42 +24,28 @@ Three moves: **write** (the session turns "how we work now" into a roster) → *
 
 ### How to actually do it: what to send the old session
 
-The session with the heavy context is the one that should do this — it is the only place that still has the decisions. Paste this into it, replacing the angle-bracketed values:
+The session with the heavy context is the one that should do this — it is the only place that still remembers why things were decided. Send it something like this (angle brackets are yours to fill in):
 
-```text
-I'm handing over to a new generation. First write the current work down as a roster,
-then move to a new session.
+> This conversation has grown too long. I want to continue in a new session, so please set up the handover first.
+>
+> Write down what we're doing as a roster, under `<library dir>`, with the id `<id>`. Say how we split the work, where each person's responsibility ends, what counts as accepted, and what the next person needs to know when taking over. List the members as they are today; if there are none, make it a persona-only roster. Validate it, then compile it.
+>
+> Then hand over with `roster_iterate`: the new session is called `<new session name>`, and it lives in `<workspace>`. Write the handover summary for me — where we got to, why we did it this way, what is still open, and which mistakes cost us time. Don't paste the transcript; keep what matters. Long summaries don't get read, and anything over 2,000 characters is rejected.
+>
+> Also write a short paragraph for each member: what they got done, what they concluded, and what tripped them up. The new captain will pass those along one by one.
+>
+> Put the timers, wake-ups, archiving and notifications in the step list too, so the new captain can actually do them rather than being told to "take care of it".
+>
+> Once the new session is up, read the handover first, send each member their paragraph, and finish with `roster_verify`.
 
-1. Create or update roster <id> under <library dir>: a title, one-line description, and
-   "how we work now" in the role body (division of labour, boundaries, acceptance gates,
-   handover notes). List members as they are today; with no members write members: [],
-   which makes it a persona roster.
-2. Run node bin/cli.mjs validate --dir <library dir>, then
-   node bin/cli.mjs compile --roster <library dir>/rosters/<id> --write.
-3. Call roster_iterate:
-   id: "<id>"
-   mode: "new"                    # new session; "session" to stay in this one
-   sessionName: "<new session name>"
-   workspace: "<workspace id / title / path>"
-   handover.summary: "where we are, decisions and why, open threads, traps — <=2000 chars"
-   handover.members: [{ name: "<member>", summary: "what they did, conclusions, traps — <=800 chars" }]
-   handover.steps:   [{ kind: "timer.create", detail: "...", verify: "..." }]
-4. In the new session: read the handover list first; send each member their packet with
-   agent_teams_send_message (before a member starts, that message becomes its initial
-   prompt); finally run roster_verify.
-```
+A few reasons it's phrased that way:
 
-What makes this work, briefly:
+- **The summary is the only context the new session gets**, so it should carry conclusions and reasons, not the journey. Over 2,000 characters is rejected (`handover-summary-too-long`), and honestly nobody reads a longer one.
+- **Members don't share a conversation**, so each paragraph goes to that member alone, under 800 characters. The plugin fills in their old session id and recent task receipts; conclusions are what you need to write.
+- **Facts and actions are separate**: timers, wake routing and archiving go into the step list. The plugin carries them to the new captain; it does not run them.
+- **Keep the old session around** until the handover is understood — the handover file records the old session id and log path, so anything the summary compressed away can still be read back.
 
-- **The summary is the only carrier.** The new session has no transcript of the old one. Write conclusions and reasons, unfinished work, and traps — not pasted conversation (`<=2000` chars; longer is rejected with `handover-summary-too-long`).
-- **Member packets go to that member only.** Members do not share conversations. Each packet is `<=800` chars, and the plugin fills in the old session id and recent task receipts; the captain sends them one by one after `add_member` (before a member starts, that message is its initial prompt).
-- **`handover.steps` carries actions** — timers, wake routing, archiving, notifications — as `{kind, detail, verify}` records. The plugin carries them to the new captain; it does not run them.
-- **Keep the old session open** until the handover is understood: the files name the old session id and log path, so anything the summary compressed away can still be read back.
-- A persona roster (`members: []`) takes the same command: no team is created, and the handover ends by binding that persona to the new session via `roster_adopt`.
-
-When it lands you should see `to=<new session id>` in the result, a `.dsh-handover/<roster>-<time>.json` on disk, and a kickoff message that carries the summary, the packet paths and the step list.
-
-The boundaries, stated plainly: conversations are not migrated, only pointed at; member personas are frozen at spawn, so changing members means a new generation; the captain persona is the one part that changes and takes effect immediately.
+A persona-only roster takes the same route; it just ends by binding that persona to the new session instead of creating a team.
 
 ## 30-second demo
 
