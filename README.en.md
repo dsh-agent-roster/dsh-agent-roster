@@ -12,6 +12,18 @@ The roster layer for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0B7285?style=flat-square" alt="MIT license"></a>
 </p>
 
+## The most useful thing it does: let a context-heavy session write its own roster and hand over
+
+A project session that has run for weeks holds decisions, mistakes already paid for, open threads, and each member's temperament. Pasting that transcript into a new session is expensive and drags stale conclusions along; throwing it away resets the project's memory to zero.
+
+So let **the session write the roster itself**: captain persona, member composition, model and tool boundaries, acceptance gates, handover guidance — all as files. Then `roster_iterate` produces the next generation: a fresh session that starts from zero and carries exactly three things — the previous captain's handover summary, one context packet per member, and an executable step list. Details are not copied wholesale, only pointed at: each packet names the old session id and the session log path, so the original words can be read back when needed.
+
+The roster is a live file, not a snapshot: edit a role's body and the captain speaks as the new persona on the next step (same-name section, re-read every step) — no rebuild, no restart.
+
+Three moves: **write** (the session turns "how we work now" into a roster) → **hand over** (`roster_iterate` writes the captain summary and per-member packets, with delivery instructions in the kickoff message) → **verify** (`roster_verify` checks models, tool boundaries, personas, and whether each packet actually reached its member: delivered / not seen / unverifiable).
+
+The boundaries, stated plainly: conversations are not migrated, only pointed at; member personas are frozen at spawn, so changing members means a new generation; the captain persona is the one part that changes and takes effect immediately.
+
 ## 30-second demo
 
 A real `roster_verify` run against a 14-member team (the tool's output is localized to Chinese; fields `agent-teams` does not persist are trimmed from the excerpt):
@@ -90,18 +102,6 @@ Prefer to write your own? The minimal v2 roster is two files (`roles/<name>/AGEN
 | Knowledge layer | Roles and rosters can declare `knowledge:`; the prompt carries title + summary + path, and the body is opened on demand | `roster_compile` |
 | Panel | **Agent 档案** in the sidebar: Rosters / Library / Teams / Health, with search, tag filters, favorites, space pull, import | Web UI |
 | Spaces and subscriptions | `space.yaml` describes a library; `clone` pulls it, `update` reports six states and never auto-merges | `roster_space`, CLI |
-
-## The most useful thing it does: let a context-heavy session write its own roster and hand over
-
-A project session that has run for weeks holds decisions, mistakes already paid for, open threads, and each member's temperament. Pasting that transcript into a new session is expensive and drags stale conclusions along; throwing it away resets the project's memory to zero.
-
-So let **the session write the roster itself**: captain persona, member composition, model and tool boundaries, acceptance gates, handover guidance — all as files. Then `roster_iterate` produces the next generation: a fresh session that starts from zero and carries exactly three things — the previous captain's handover summary, one context packet per member, and an executable step list. Details are not copied wholesale, only pointed at: each packet names the old session id and the session log path, so the original words can be read back when needed.
-
-The roster is a live file, not a snapshot: edit a role's body and the captain speaks as the new persona on the next step (same-name section, re-read every step) — no rebuild, no restart.
-
-Three moves: **write** (the session turns "how we work now" into a roster) → **hand over** (`roster_iterate` writes the captain summary and per-member packets, with delivery instructions in the kickoff message) → **verify** (`roster_verify` checks models, tool boundaries, personas, and whether each packet actually reached its member: delivered / not seen / unverifiable).
-
-The boundaries, stated plainly: conversations are not migrated, only pointed at; member personas are frozen at spawn, so changing members means a new generation; the captain persona is the one part that changes and takes effect immediately.
 
 ## What it is / is not
 
