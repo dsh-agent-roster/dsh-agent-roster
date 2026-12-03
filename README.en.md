@@ -105,7 +105,7 @@ Requires Node.js ≥ 22.19 and a running `dsh web`. Restart `dsh web` once after
 
 Team creation still needs [`@nanmicoder/dsh-agent-teams`](https://github.com/NanmiCoder/dsh-agent-teams): this plugin declares it as an optional peer and prints the install command when it is missing.
 
-Compatibility: verified against DSH `0.2.2-rc.1`; the engine must be `>= 0.1.27`. See [Releases](https://github.com/dsh-agent-roster/dsh-agent-roster/releases/latest) for the current version and [CHANGELOG](./CHANGELOG.md) for what changed in each one.
+Compatibility: verified against DSH `0.2.2-rc.5` (the host the engine currently recommends); the engine must be `>= 0.1.27`, and 0.1.32 keeps the same `team.json` fields as 0.1.31. See [Releases](https://github.com/dsh-agent-roster/dsh-agent-roster/releases/latest) for the current version and [CHANGELOG](./CHANGELOG.md) for what changed in each one.
 
 ## Quick start (no YAML required)
 

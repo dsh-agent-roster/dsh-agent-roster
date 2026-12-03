@@ -105,7 +105,7 @@ dsh plugin --profile web add @stofone/dsh-agent-roster
 
 建团仍然需要 [`@nanmicoder/dsh-agent-teams`](https://github.com/NanmiCoder/dsh-agent-teams)：本插件把它声明为可选 peer，缺失时会直接告诉你安装命令。
 
-兼容性：本插件在 DSH `0.2.2-rc.1` 上验证；引擎要求 `>= 0.1.27`。当前版本见 [Releases](https://github.com/dsh-agent-roster/dsh-agent-roster/releases/latest)，每个版本改了什么见 [CHANGELOG](./CHANGELOG.md)。
+兼容性：本插件在 DSH `0.2.2-rc.5`（引擎当前推荐的宿主）上验证；引擎要求 `>= 0.1.27`，0.1.32 的 `team.json` 字段面与 0.1.31 相同。当前版本见 [Releases](https://github.com/dsh-agent-roster/dsh-agent-roster/releases/latest)，每个版本改了什么见 [CHANGELOG](./CHANGELOG.md)。
 
 ## 快速开始（不写 YAML）
 
