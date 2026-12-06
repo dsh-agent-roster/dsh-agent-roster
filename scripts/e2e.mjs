@@ -10,6 +10,7 @@
 //   npm run e2e                    # panel depth: no model calls, ~15 s
 //   npm run e2e -- --depth=apply   # also create a real team (slow, costs model calls)
 //   npm run e2e -- --depth=persona # apply depth, then read the captain's system prompts
+//   npm run e2e -- --engine=0.1.32  # swap the engine in the throwaway profile (upstream compat)
 //
 // Safety: the production profile is only read.  Everything is written under
 // a temporary DSH_HOME that is deleted on exit unless --keep is passed.
@@ -36,6 +37,10 @@ if (!["panel", "apply", "persona"].includes(DEPTH)) {
   process.exit(2);
 }
 const BUILDS_A_TEAM = DEPTH === "apply" || DEPTH === "persona";
+// Which engine the throwaway profile runs.  Empty means "whatever the production
+// profile has"; a version replaces it, so an upstream release can be checked
+// against this plugin without touching the profile people actually use.
+const ENGINE = arg("engine", "");
 const KEEP = flag("keep");
 const TIMEOUT_MS = Number(arg("timeout", BUILDS_A_TEAM ? "1200000" : "120000"));
 
@@ -214,6 +219,21 @@ async function main() {
     const installed = nodePath.join(profile, "node_modules", "@stofone", "dsh-agent-roster");
     fs.rmSync(installed, { recursive: true, force: true });
     run("cp", ["-a", nodePath.join(extract, "package"), installed]);
+
+    if (ENGINE !== "") {
+      const target = nodePath.join(profile, "node_modules", "@nanmicoder", "dsh-agent-teams");
+      const tarball = run("npm", ["pack", `@nanmicoder/dsh-agent-teams@${ENGINE}`, "--silent", "--pack-destination", home], { cwd: REPO })
+        .trim()
+        .split("\n")
+        .pop();
+      const extract = nodePath.join(home, `engine-${ENGINE}`);
+      fs.mkdirSync(extract, { recursive: true });
+      run("tar", ["-xzf", nodePath.join(home, tarball), "-C", extract]);
+      fs.rmSync(target, { recursive: true, force: true });
+      run("cp", ["-a", nodePath.join(extract, "package"), target]);
+      const landed = JSON.parse(fs.readFileSync(nodePath.join(target, "package.json"), "utf8")).version;
+      console.log(`e2e: engine=${landed} (requested ${ENGINE})`);
+    }
 
     if (BUILDS_A_TEAM) {
       const credentials = nodePath.join(PROD_HOME, ".credentials.yaml");
