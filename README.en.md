@@ -24,13 +24,13 @@ Three moves: **write** (the session turns "how we work now" into a roster) → *
 
 ### How to actually do it: what to send the old session
 
-The session with the heavy context is the one that should do this — it is the only place that still remembers why things were decided. Send it something like this (angle brackets are yours to fill in):
+The session with the heavy context is the one that should do this — it is the only place that still remembers why things were decided. Send it something like this; the only thing to fill in is the roster id you pick:
 
 > This conversation has grown too long. I want to continue in a new session, so please set up the handover first.
 >
-> Write down what we're doing as a roster, under `<library dir>`, with the id `<id>`. Say how we split the work, where each person's responsibility ends, what counts as accepted, and what the next person needs to know when taking over. List the members as they are today; if there are none, make it a persona-only roster. Validate it, then compile it.
+> Write down what we're doing as a roster, in the library you already use, and pick an id you'll remember. Say how we split the work, where each person's responsibility ends, what counts as accepted, and what the next person needs to know when taking over. List the members as they are today; if there are none, make it a persona-only roster. Validate it, then compile it.
 >
-> Then hand over with `roster_iterate`: the new session is called `<new session name>`, and it lives in `<workspace>`. Write the handover summary for me — where we got to, why we did it this way, what is still open, and which mistakes cost us time. Don't paste the transcript; keep what matters. Long summaries don't get read, and anything over 2,000 characters is rejected.
+> Then hand over with `roster_iterate`: pass that id as `ref` and leave the rest empty — it opens a new session in the workspace the roster lives in, named after the roster by default (`<id>-next` for a persona-only roster). Write the handover summary for me — where we got to, why we did it this way, what is still open, and which mistakes cost us time. Don't paste the transcript; keep what matters. Long summaries don't get read, and anything over 2,000 characters is rejected.
 >
 > Also write a short paragraph for each member: what they got done, what they concluded, and what tripped them up. The new captain will pass those along one by one.
 >
